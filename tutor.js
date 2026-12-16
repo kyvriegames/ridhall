@@ -40,8 +40,16 @@ form.addEventListener('submit', async (e) => {
   const button = form.querySelector('button');
   button.disabled = true;
 
-  try {
-    const res = await fetch('https://ridhall.onrender.com/api/tutor', {
+  try {const res = await fetch('https://ridhall.onrender.com/api/tutor', {
+  method: 'POST',
+  mode: 'cors',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    messages: conversation
+  })
+});
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
