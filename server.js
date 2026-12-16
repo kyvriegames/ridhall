@@ -5,7 +5,9 @@ import cors from 'cors';
 const app = express();
 
 app.use(cors({
-  origin: 'https://ridhall.pages.dev'
+  origin: true,
+  methods: ['GET', 'POST', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
 app.use(express.json());
