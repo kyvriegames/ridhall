@@ -59,7 +59,7 @@ async function requestContent(endpoint, subject) {
     throw new Error('Please set your grade in Settings first.');
   }
 
-  const response = await fetch(endpoint, {
+ const response = await fetch(`https://ridhall.onrender.com${endpoint}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
