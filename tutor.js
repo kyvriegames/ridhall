@@ -51,7 +51,8 @@ form.addEventListener('submit', async (e) => {
       })
     });
 
-    const data = await res.json();
+    const data = await res.text();
+console.log('SERVER RESPONSE:', data);
 
     if (!res.ok) {
       throw new Error(data.reply || 'Something went wrong.');
