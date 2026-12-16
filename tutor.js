@@ -41,7 +41,7 @@ form.addEventListener('submit', async (e) => {
   button.disabled = true;
 
   try {
-    const res = await fetch('/api/tutor', {
+    const res = await fetch('https://ridhall.onrender.com/api/tutor', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
