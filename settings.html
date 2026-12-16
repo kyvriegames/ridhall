@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RidHall - Settings</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  
+
+
+<nav class="sidebar">
+
+  <a href="index.html" class="sidebar-brand">
+    <span>RidHall<span class="brand-dot">.</span></span>
+  </a>
+
+  <p class="nav-label">LEARNING SPACE</p>
+
+  <a href="index.html" class="nav-link">
+    <i data-lucide="house"></i>
+    <span>Home</span>
+  </a>
+
+  <a href="study.html" class="nav-link">
+    <i data-lucide="book-open"></i>
+    <span>Study Hall</span>
+  </a>
+
+  <a href="tutor.html" class="nav-link">
+    <i data-lucide="bot"></i>
+    <span>AI Tutor</span>
+  </a>
+
+  <p class="nav-label">PREFERENCES</p>
+
+  <a href="settings.html" class="nav-link">
+    <i data-lucide="settings-2"></i>
+    <span>Settings</span>
+  </a>
+
+  <div class="sidebar-profile">
+    <div class="profile-avatar" id="profile-avatar">?</div>
+
+    <div class="profile-details">
+      <strong id="student-greeting">Student</strong>
+      <span id="sidebar-student-grade">Your grade</span>
+    </div>
+  </div>
+
+</nav>
+
+
+
+
+  <main class="content">
+
+    <h1>Settings</h1>
+    <p>Customize your RidHall experience.</p>
+
+    <section class="settings-section">
+      <h2>Student Profile</h2>
+
+      <label for="settings-name">Your name</label>
+      <input id="settings-name" type="text" placeholder="Your name">
+
+      <label for="settings-grade">Your grade</label>
+      <select id="settings-grade">
+        <option value="">Choose your grade</option>
+        <option>1st Grade</option>
+        <option>2nd Grade</option>
+        <option>3rd Grade</option>
+        <option>4th Grade</option>
+        <option>5th Grade</option>
+        <option>6th Grade</option>
+        <option>7th Grade</option>
+        <option>8th Grade</option>
+        <option>9th Grade</option>
+        <option>10th Grade</option>
+        <option>11th Grade</option>
+        <option>12th Grade</option>
+      </select>
+    </section>
+
+    <section class="settings-section">
+      <h2>Study Preferences</h2>
+
+      <label for="activity-interval">New activities every</label>
+      <select id="activity-interval">
+        <option value="30">30 minutes</option>
+        <option value="45">45 minutes</option>
+        <option value="60">60 minutes</option>
+      </select>
+
+      <label for="difficulty">Difficulty</label>
+      <select id="difficulty">
+        <option>Easy</option>
+        <option selected>Balanced</option>
+        <option>Challenging</option>
+      </select>
+
+    </section>
+
+    <button id="save-settings">Save Settings</button>
+
+    <p id="save-message" aria-live="polite"></p>
+
+  </main>
+
+  <script src="settings.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+<script src="sidebar.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+  lucide.createIcons();
+</script>
+</body>
+</html>

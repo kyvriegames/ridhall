@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RidHall - Study Hall</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="sidebar">
+  <a href="index.html" class="sidebar-brand">
+    <span>RidHall<span class="brand-dot">.</span></span>
+  </a>
+
+  <p class="nav-label">LEARNING SPACE</p>
+
+  <a href="index.html" class="nav-link">
+    <i data-lucide="house"></i><span>Home</span>
+  </a>
+
+  <a href="study.html" class="nav-link active">
+    <i data-lucide="book-open"></i><span>Study Hall</span>
+  </a>
+
+  <a href="tutor.html" class="nav-link">
+    <i data-lucide="bot"></i><span>AI Tutor</span>
+  </a>
+
+  <p class="nav-label">PREFERENCES</p>
+
+  <a href="settings.html" class="nav-link">
+    <i data-lucide="settings-2"></i><span>Settings</span>
+  </a>
+
+  <div class="sidebar-profile">
+    <div class="profile-avatar" id="profile-avatar">?</div>
+    <div class="profile-details">
+      <strong id="student-greeting">Student</strong>
+      <span id="sidebar-student-grade">Your grade</span>
+    </div>
+  </div>
+</nav>
+
+<main class="content study-content">
+
+  <header class="study-header">
+    <div>
+      <p class="eyebrow">YOUR LEARNING SPACE</p>
+      <h1>Study Hall</h1>
+      <p id="study-welcome">Ready to learn something new?</p>
+    </div>
+    <div class="study-date" id="study-date"></div>
+  </header>
+
+  <section class="daily-challenge">
+    <div>
+      <p class="eyebrow">TODAY'S FEATURED ACTIVITY</p>
+      <h2>Daily Challenge</h2>
+      <p>A little challenge to keep your mind active.</p>
+      <button id="daily-challenge-btn">Start Challenge</button>
+    </div>
+    <div class="challenge-symbol">✦</div>
+  </section>
+
+  <section class="activity-area">
+    <div class="section-heading">
+      <div>
+        <h2>Explore Activities</h2>
+        <p>Choose how you want to study today.</p>
+      </div>
+    </div>
+
+    <div class="activity-grid">
+
+      <article class="activity-card">
+        <span class="activity-icon"><i data-lucide="pencil-line"></i></span>
+        <h3>Practice Questions</h3>
+        <p>Build your skills with questions made for your grade.</p>
+        <button class="activity-button" data-activity="practice">Start Practicing</button>
+      </article>
+
+      <article class="activity-card">
+        <span class="activity-icon"><i data-lucide="clipboard-list"></i></span>
+        <h3>Quick Quizzes</h3>
+        <p>Test what you know with short interactive quizzes.</p>
+        <button class="activity-button" data-activity="quiz">Take a Quiz</button>
+      </article>
+
+      <article class="activity-card">
+        <span class="activity-icon"><i data-lucide="layers"></i></span>
+        <h3>Flashcards</h3>
+        <p>Review important terms, facts, and concepts.</p>
+        <button class="activity-button" data-activity="flashcards">Study Flashcards</button>
+      </article>
+
+      <article class="activity-card">
+        <span class="activity-icon"><i data-lucide="book-open-check"></i></span>
+        <h3>Mini Lessons</h3>
+        <p>Learn a topic with a short, clear explanation.</p>
+        <button class="activity-button" data-activity="lesson">Explore Lessons</button>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- PRACTICE QUESTIONS -->
+  <section class="practice-panel" id="practice-panel" hidden>
+    <p class="eyebrow">YOUR PERSONAL PRACTICE</p>
+    <h2>Practice Questions</h2>
+    <p>Fresh questions generated for your grade.</p>
+
+    <div class="practice-controls">
+      <label for="practice-subject">Choose a subject</label>
+      <select id="practice-subject">
+        <option>Math</option>
+        <option>Science</option>
+        <option>English</option>
+        <option>History</option>
+        <option>Geography</option>
+        <option>Computer Science</option>
+      </select>
+      <button id="generate-practice">Generate Questions</button>
+    </div>
+
+    <p id="practice-status" aria-live="polite"></p>
+    <div id="practice-questions"></div>
+    <button id="check-practice" hidden>Check Answers</button>
+    <div id="practice-results" aria-live="polite"></div>
+  </section>
+
+  <!-- QUICK QUIZZES -->
+  <section class="practice-panel" id="quiz-panel" hidden>
+    <p class="eyebrow">TEST YOUR KNOWLEDGE</p>
+    <h2>Quick Quizzes</h2>
+    <p>Challenge yourself with a quick quiz.</p>
+
+    <div class="practice-controls">
+      <label for="quiz-subject">Choose a subject</label>
+      <select id="quiz-subject">
+        <option>Math</option>
+        <option>Science</option>
+        <option>English</option>
+        <option>History</option>
+        <option>Geography</option>
+        <option>Computer Science</option>
+      </select>
+      <button id="generate-quiz">Generate Quiz</button>
+    </div>
+
+    <p id="quiz-status" aria-live="polite"></p>
+    <div id="quiz-questions"></div>
+    <button id="check-quiz" hidden>Submit Quiz</button>
+    <div id="quiz-results" aria-live="polite"></div>
+  </section>
+
+  <!-- FLASHCARDS -->
+  <section class="practice-panel" id="flashcards-panel" hidden>
+    <p class="eyebrow">REMEMBER MORE</p>
+    <h2>Flashcards</h2>
+    <p>Generate cards to review important concepts.</p>
+
+    <div class="practice-controls">
+      <label for="flashcards-subject">Choose a subject</label>
+      <select id="flashcards-subject">
+        <option>Math</option>
+        <option>Science</option>
+        <option>English</option>
+        <option>History</option>
+        <option>Geography</option>
+        <option>Computer Science</option>
+      </select>
+      <button id="generate-flashcards">Generate Flashcards</button>
+    </div>
+
+    <p id="flashcards-status" aria-live="polite"></p>
+
+    <div id="flashcard-stage" hidden>
+      <div class="flashcard-card" id="flashcard-card">
+        <p id="flashcard-label">QUESTION</p>
+        <h2 id="flashcard-text"></h2>
+        <p id="flashcard-hint">Click the card to reveal the answer.</p>
+      </div>
+
+      <div class="flashcard-controls">
+        <button id="flashcard-prev">Previous</button>
+        <span id="flashcard-counter">1 / 8</span>
+        <button id="flashcard-next">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MINI LESSONS -->
+  <section class="practice-panel" id="lesson-panel" hidden>
+    <p class="eyebrow">LEARN SOMETHING NEW</p>
+    <h2>Mini Lessons</h2>
+    <p>Short lessons created for your grade level.</p>
+
+    <div class="practice-controls">
+      <label for="lesson-subject">Choose a subject</label>
+      <select id="lesson-subject">
+        <option>Math</option>
+        <option>Science</option>
+        <option>English</option>
+        <option>History</option>
+        <option>Geography</option>
+        <option>Computer Science</option>
+      </select>
+      <button id="generate-lesson">Generate Lesson</button>
+    </div>
+
+    <p id="lesson-status" aria-live="polite"></p>
+    <div id="lesson-content"></div>
+  </section>
+
+  <section class="recent-section">
+    <h2>Your Study Activity</h2>
+    <p id="activity-status">Your completed activities will appear here.</p>
+  </section>
+
+</main>
+
+<script src="study.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>lucide.createIcons();</script>
+<script src="sidebar.js"></script>
+
+</body>
+</html>

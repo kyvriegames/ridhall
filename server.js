@@ -1,0 +1,440 @@
+
+import 'dotenv/config';
+import express from 'express';
+
+const app = express();
+
+app.use(express.json());
+app.use(express.static('.'));
+
+console.log('Key loaded:', process.env.GROQ_API_KEY ? 'yes' : 'NO');
+console.log('SERVER VERSION: GROQ TEST 003');
+
+app.post('/api/tutor', async (req, res) => {
+  try {
+    const messages = Array.isArray(req.body.messages)
+      ? req.body.messages.slice(-20)
+      : [];
+
+    if (!messages.length) {
+      return res.status(400).json({
+        reply: 'Please enter a question.'
+      });
+    }
+
+    if (!process.env.GROQ_API_KEY) {
+      return res.status(500).json({
+        reply: 'Missing Groq API key. Check your .env file.'
+      });
+    }
+
+    console.log('CONNECTING TO GROQ API');
+    console.log('Messages:', messages.length);
+
+    const response = await fetch(
+      'https://api.groq.com/openai/v1/chat/completions',
+      {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: 'openai/gpt-oss-20b',
+          messages: [
+            {
+              role: 'system',
+              content: `You are an intelligent, friendly school study tutor.
+
+Help students with:
+- Mathematics
+- Science
+- English
+- History
+- Geography
+- Computer Science
+
+Explain answers step by step.
+Use examples when helpful.
+Never invent facts.
+Adapt explanations to the student's level.
+Encourage learning and understanding.
+Be patient and supportive.`
+            },
+            ...messages
+          ],
+          temperature: 0.7,
+          max_tokens: 1500
+        })
+      }
+    );
+
+    console.log('GROQ RESPONSE STATUS:', response.status);
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.log('GROQ API ERROR:', data);
+
+      return res.status(response.status).json({
+        reply: data.error?.message || 'The AI request failed.'
+      });
+    }
+
+    const reply = data.choices?.[0]?.message?.content;
+
+    if (!reply) {
+      return res.status(502).json({
+        reply: 'The AI returned an empty response.'
+      });
+    }
+
+    console.log('AI RESPONSE RECEIVED');
+
+    return res.json({ reply });
+
+  } catch (err) {
+    console.error('SERVER ERROR:', err);
+
+    return res.status(500).json({
+      reply: 'Something went wrong connecting to the AI.'
+    });
+  }
+});
+
+
+app.post('/api/practice', async (req, res) => {
+  try {
+    console.log('PRACTICE ENDPOINT REACHED');
+    
+    const { grade, subject } = req.body;
+
+    const allowedSubjects = [
+      'Math',
+      'Science',
+      'English',
+      'History',
+      'Geography',
+      'Computer Science'
+    ];
+
+    if (!grade || !subject || !allowedSubjects.includes(subject)) {
+      return res.status(400).json({
+        error: 'Please provide a valid grade and subject.'
+      });
+    }
+
+    const response = await fetch(
+      'https://api.groq.com/openai/v1/chat/completions',
+      {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+       body: JSON.stringify({
+  model: 'openai/gpt-oss-20b',
+  response_format: { type: 'json_object' },
+          messages: [
+            {
+              role: 'system',
+              content: `You are RidHall, an educational question generator.
+Create exactly 5 original multiple-choice questions.
+Match the difficulty and vocabulary to the student's grade.
+Each question must have 4 answer choices.
+Include the correct answer and a short explanation.
+Return ONLY valid JSON in this format:
+{
+  "questions": [
+    {
+      "question": "Question text",
+      "choices": ["A", "B", "C", "D"],
+      "answer": 0,
+      "explanation": "Explanation"
+    }
+  ]
+}
+The answer must be the zero-based index of the correct choice.`
+            },
+            {
+              role: 'user',
+              content: `Create 5 ${subject} questions for a student in ${grade}.`
+            }
+          ],
+          temperature: 0.8,
+          max_tokens: 1800
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error('PRACTICE API ERROR:', data);
+      return res.status(500).json({
+        error: 'Could not generate questions.'
+      });
+    }
+
+   const content = data.choices?.[0]?.message?.content;
+
+if (!content) {
+  throw new Error('Groq returned an empty response.');
+}
+
+const cleaned = content
+  .replace(/```json/gi, '')
+  .replace(/```/g, '')
+  .trim();
+
+const result = JSON.parse(cleaned);
+   
+if (
+      !Array.isArray(result.questions) ||
+      result.questions.length !== 5 ||
+      !result.questions.every(q =>
+        typeof q.question === 'string' &&
+        Array.isArray(q.choices) &&
+        q.choices.length === 4 &&
+        Number.isInteger(q.answer) &&
+        q.answer >= 0 &&
+        q.answer < 4 &&
+        typeof q.explanation === 'string'
+      )
+    ) {
+      throw new Error('Invalid question format.');
+    }
+
+    res.json(result);
+
+  } catch (error) {
+    console.error('PRACTICE ERROR:', error);
+
+    res.status(500).json({
+      error: 'Something went wrong generating your questions.'
+    });
+  }
+});
+
+
+async function generateStudyContent(systemPrompt, userPrompt, maxTokens = 1800) {
+  const response = await fetch(
+    'https://api.groq.com/openai/v1/chat/completions',
+    {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'openai/gpt-oss-20b',
+        response_format: { type: 'json_object' },
+        messages: [
+          {
+            role: 'system',
+            content: systemPrompt
+          },
+          {
+            role: 'user',
+            content: userPrompt
+          }
+        ],
+        temperature: 0.7,
+        max_tokens: maxTokens
+      })
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    console.error('STUDY CONTENT API ERROR:', data);
+    throw new Error('Groq could not generate the study content.');
+  }
+
+  const content = data.choices?.[0]?.message?.content;
+
+  if (!content) {
+    throw new Error('Groq returned an empty response.');
+  }
+
+  return JSON.parse(
+    content.replace(/```json/gi, '').replace(/```/g, '').trim()
+  );
+}
+
+
+// QUICK QUIZZES
+app.post('/api/quiz', async (req, res) => {
+  try {
+    const { grade, subject } = req.body;
+
+    if (!grade || !subject) {
+      return res.status(400).json({
+        error: 'Please provide your grade and subject.'
+      });
+    }
+
+    const result = await generateStudyContent(
+      `You are RidHall's quiz generator.
+Create exactly 5 multiple-choice quiz questions.
+Each question must have 4 choices.
+Include the correct zero-based answer index and an explanation.
+Match the student's grade.
+Return JSON with this structure:
+{
+  "questions": [
+    {
+      "question": "Question",
+      "choices": ["A", "B", "C", "D"],
+      "answer": 0,
+      "explanation": "Explanation"
+    }
+  ]
+}`,
+      `Create a quick ${subject} quiz for a student in ${grade}.`
+    );
+
+    if (
+      !Array.isArray(result.questions) ||
+      result.questions.length !== 5 ||
+      !result.questions.every(q =>
+        typeof q.question === 'string' &&
+        Array.isArray(q.choices) &&
+        q.choices.length === 4 &&
+        Number.isInteger(q.answer) &&
+        q.answer >= 0 &&
+        q.answer < 4 &&
+        typeof q.explanation === 'string'
+      )
+    ) {
+      throw new Error('Invalid quiz format.');
+    }
+
+    res.json(result);
+
+  } catch (error) {
+    console.error('QUIZ ERROR:', error);
+    res.status(500).json({
+      error: 'Could not generate your quiz.'
+    });
+  }
+});
+
+
+// FLASHCARDS
+app.post('/api/flashcards', async (req, res) => {
+  try {
+    const { grade, subject } = req.body;
+
+    if (!grade || !subject) {
+      return res.status(400).json({
+        error: 'Please provide your grade and subject.'
+      });
+    }
+
+    const result = await generateStudyContent(
+      `You are RidHall's flashcard generator.
+Create exactly 8 useful educational flashcards.
+Each card must have a short front and an informative back.
+Match the student's grade.
+Return JSON with this structure:
+{
+  "cards": [
+    {
+      "front": "Term or question",
+      "back": "Definition or answer"
+    }
+  ]
+}`,
+      `Create 8 ${subject} flashcards for a student in ${grade}.`
+    );
+
+    if (
+      !Array.isArray(result.cards) ||
+      result.cards.length !== 8 ||
+      !result.cards.every(card =>
+        typeof card.front === 'string' &&
+        typeof card.back === 'string'
+      )
+    ) {
+      throw new Error('Invalid flashcard format.');
+    }
+
+    res.json(result);
+
+  } catch (error) {
+    console.error('FLASHCARD ERROR:', error);
+    res.status(500).json({
+      error: 'Could not generate your flashcards.'
+    });
+  }
+});
+
+
+// MINI LESSONS
+app.post('/api/lesson', async (req, res) => {
+  try {
+    const { grade, subject } = req.body;
+
+    if (!grade || !subject) {
+      return res.status(400).json({
+        error: 'Please provide your grade and subject.'
+      });
+    }
+
+    const result = await generateStudyContent(
+      `You are RidHall's mini lesson teacher.
+Create one short, clear educational lesson.
+Use age-appropriate language.
+Include an introduction, 3 lesson sections, an example,
+and one multiple-choice knowledge check.
+Return JSON with this structure:
+{
+  "title": "Lesson title",
+  "introduction": "Short introduction",
+  "sections": [
+    {
+      "heading": "Section heading",
+      "content": "Explanation"
+    }
+  ],
+  "example": "A helpful example",
+  "question": "Knowledge check question",
+  "choices": ["A", "B", "C", "D"],
+  "answer": 0,
+  "explanation": "Why this answer is correct"
+}`,
+      `Create a mini lesson about an appropriate ${subject} topic for a student in ${grade}.`
+    );
+
+    if (
+      typeof result.title !== 'string' ||
+      typeof result.introduction !== 'string' ||
+      !Array.isArray(result.sections) ||
+      result.sections.length !== 3 ||
+      typeof result.example !== 'string' ||
+      typeof result.question !== 'string' ||
+      !Array.isArray(result.choices) ||
+      result.choices.length !== 4 ||
+      !Number.isInteger(result.answer) ||
+      result.answer < 0 ||
+      result.answer > 3 ||
+      typeof result.explanation !== 'string'
+    ) {
+      throw new Error('Invalid lesson format.');
+    }
+
+    res.json(result);
+
+  } catch (error) {
+    console.error('LESSON ERROR:', error);
+    res.status(500).json({
+      error: 'Could not generate your mini lesson.'
+    });
+  }
+});
+
+app.listen(3001, () => {
+  console.log('Running at http://localhost:3001');
+});

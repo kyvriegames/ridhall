@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RidHall - Homepage</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+
+    <a href="index.html" class="sidebar-brand">
+      <span>RidHall<span class="brand-dot">.</span></span>
+    </a>
+
+    <p class="nav-label">LEARNING SPACE</p>
+
+    <a href="index.html" class="nav-link active">
+      <i data-lucide="house"></i>
+      <span>Home</span>
+    </a>
+
+    <a href="study.html" class="nav-link">
+      <i data-lucide="book-open"></i>
+      <span>Study Hall</span>
+    </a>
+
+    <a href="tutor.html" class="nav-link">
+      <i data-lucide="bot"></i>
+      <span>AI Tutor</span>
+    </a>
+
+    <p class="nav-label">PREFERENCES</p>
+
+    <a href="settings.html" class="nav-link">
+      <i data-lucide="settings-2"></i>
+      <span>Settings</span>
+    </a>
+
+    <div class="sidebar-profile">
+      <div class="profile-avatar" id="profile-avatar">?</div>
+
+      <div class="profile-details">
+        <strong id="student-greeting">Student</strong>
+        <span id="sidebar-student-grade">Your grade</span>
+      </div>
+    </div>
+
+  </nav>
+
+  <!-- CLOCK -->
+  <div class="clock">
+    <div id="day"></div>
+    <div id="time"></div>
+  </div>
+
+  <!-- MAIN HOMEPAGE -->
+  <main class="content home-content">
+
+    <section class="home-welcome">
+      <p class="eyebrow">YOUR LEARNING SPACE</p>
+
+      <h1>
+        Welcome back, <span id="home-name">Student</span>.
+      </h1>
+
+      <p>Ready to make today a productive one?</p>
+    </section>
+
+    <!-- OVERVIEW -->
+    <section class="home-overview">
+
+      <div class="overview-card">
+        <span class="overview-icon">
+          <i data-lucide="graduation-cap"></i>
+        </span>
+
+        <div>
+          <p>Your Grade</p>
+          <h2 id="home-grade">Not set</h2>
+        </div>
+      </div>
+
+      <div class="overview-card">
+        <span class="overview-icon">
+          <i data-lucide="check-circle"></i>
+        </span>
+
+        <div>
+          <p>Practice Sessions</p>
+          <h2 id="home-practice-count">0</h2>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- LEARNING TOOLS -->
+    <section class="home-section">
+
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">GET STARTED</p>
+          <h2>Your Learning Tools</h2>
+        </div>
+      </div>
+
+      <div class="home-tools">
+
+        <a href="study.html" class="home-tool">
+          <i data-lucide="book-open"></i>
+
+          <h3>Study Hall</h3>
+
+          <p>
+            Explore subjects and learning activities.
+          </p>
+
+          <span>
+            Explore <i data-lucide="arrow-up-right"></i>
+          </span>
+        </a>
+
+        <a href="tutor.html" class="home-tool">
+          <i data-lucide="bot"></i>
+
+          <h3>AI Tutor</h3>
+
+          <p>
+            Ask questions and get help understanding topics.
+          </p>
+
+          <span>
+            Open tutor <i data-lucide="arrow-up-right"></i>
+          </span>
+        </a>
+
+        <a href="study.html" class="home-tool">
+          <i data-lucide="clipboard-check"></i>
+
+          <h3>Practice Questions</h3>
+
+          <p>
+            Generate questions and test your knowledge.
+          </p>
+
+          <span>
+            Start practicing <i data-lucide="arrow-up-right"></i>
+          </span>
+        </a>
+
+        <a href="settings.html" class="home-tool">
+          <i data-lucide="settings-2"></i>
+
+          <h3>Settings</h3>
+
+          <p>
+            Manage your profile and preferences.
+          </p>
+
+          <span>
+            Manage <i data-lucide="arrow-up-right"></i>
+          </span>
+        </a>
+
+      </div>
+
+    </section>
+
+    <!-- STUDY TIP -->
+    <section class="home-tip">
+
+      <div>
+        <p class="eyebrow">A LITTLE REMINDER</p>
+
+        <h2>Progress takes practice.</h2>
+
+        <p>
+          Take your time, stay curious, and keep learning.
+        </p>
+      </div>
+
+      <i data-lucide="lightbulb"></i>
+
+    </section>
+
+  </main>
+
+  <!-- ONBOARDING POPUP -->
+  <div class="welcome-screen" id="welcome-screen" hidden>
+
+    <div class="welcome-box" role="dialog" aria-modal="true">
+
+      <h1>Welcome to RidHall!</h1>
+
+      <p>Let's set up your study space.</p>
+
+      <input
+        id="student-name"
+        type="text"
+        placeholder="Enter your name"
+      >
+
+      <select id="student-grade">
+        <option value="">Choose your grade</option>
+        <option>1st Grade</option>
+        <option>2nd Grade</option>
+        <option>3rd Grade</option>
+        <option>4th Grade</option>
+        <option>5th Grade</option>
+        <option>6th Grade</option>
+        <option>7th Grade</option>
+        <option>8th Grade</option>
+        <option>9th Grade</option>
+        <option>10th Grade</option>
+        <option>11th Grade</option>
+        <option>12th Grade</option>
+      </select>
+
+      <button id="get-started">Get Started</button>
+
+    </div>
+
+  </div>
+
+  <!-- SCRIPTS -->
+<script src="script.js"></script>
+<script src="sidebar.js"></script>
+<script src="home.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+  lucide.createIcons();
+</script>
+
+</body>
+</html>

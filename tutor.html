@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RidHall - AI Tutor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="sidebar">
+
+  <a href="index.html" class="sidebar-brand">
+    <span>RidHall<span class="brand-dot">.</span></span>
+  </a>
+
+  <p class="nav-label">LEARNING SPACE</p>
+
+  <a href="index.html" class="nav-link">
+    <i data-lucide="house"></i>
+    <span>Home</span>
+  </a>
+
+  <a href="study.html" class="nav-link">
+    <i data-lucide="book-open"></i>
+    <span>Study Hall</span>
+  </a>
+
+  <a href="tutor.html" class="nav-link">
+    <i data-lucide="bot"></i>
+    <span>AI Tutor</span>
+  </a>
+
+  <p class="nav-label">PREFERENCES</p>
+
+  <a href="settings.html" class="nav-link">
+    <i data-lucide="settings-2"></i>
+    <span>Settings</span>
+  </a>
+
+  <div class="sidebar-profile">
+    <div class="profile-avatar" id="profile-avatar">?</div>
+
+    <div class="profile-details">
+      <strong id="student-greeting">Student</strong>
+      <span id="sidebar-student-grade">Your grade</span>
+    </div>
+  </div>
+
+</nav>
+
+
+
+  <div class="content tutor-page">
+    <h1>AI Tutor</h1>
+    <div id="chat">
+      <div id="messages"></div>
+      <form id="chat-form">
+        <input id="chat-input" type="text" placeholder="Ask your tutor anything..." autocomplete="off" required>
+        <button type="submit">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="tutor.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+<script>
+  lucide.createIcons();
+  
+</script>
+<script src="sidebar.js"></script>
+</body>
+</html>
