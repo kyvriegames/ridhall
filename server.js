@@ -435,6 +435,9 @@ Return JSON with this structure:
   }
 });
 
-app.listen(3001, () => {
-  console.log('Running at http://localhost:3001');
+
+const PORT = process.env.PORT || 3001;
+
+app.listen(PORT, () => {
+  console.log(`Running on port ${PORT}`);
 });
