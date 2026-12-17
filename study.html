@@ -221,6 +221,37 @@
 
 </main>
 
+  
+<section class="generator">
+  <h2>AI Question Generator</h2>
+  <p>Generate questions based on what you're learning.</p>
+
+  <form id="generator-form">
+    <input 
+      type="text" 
+      id="learning-topic" 
+      placeholder="What are you learning?"
+      required
+    >
+
+    <select id="question-count">
+      <option value="5">5 Questions</option>
+      <option value="10">10 Questions</option>
+      <option value="15">15 Questions</option>
+    </select>
+
+    <select id="question-difficulty">
+      <option value="Easy">Easy</option>
+      <option value="Medium">Medium</option>
+      <option value="Hard">Hard</option>
+    </select>
+
+    <button type="submit">Generate Questions</button>
+  </form>
+
+  <div id="generated-questions"></div>
+</section>
+
 <script src="study.js"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script>lucide.createIcons();</script>
