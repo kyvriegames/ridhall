@@ -442,6 +442,84 @@ Return JSON with this structure:
 });
 
 
+// CUSTOM QUESTION GENERATOR
+app.post('/api/generate-questions', async (req, res) => {
+  try {
+    const { topic, count, difficulty } = req.body;
+
+    const questionCount = Number(count);
+
+    if (
+      !topic ||
+      topic.trim().length > 200 ||
+      ![5, 10, 15].includes(questionCount) ||
+      !['Easy', 'Medium', 'Hard'].includes(difficulty)
+    ) {
+      return res.status(400).json({
+        error: 'Please provide a valid topic and settings.'
+      });
+    }
+
+    const result = await generateStudyContent(
+      `You are RidHall's custom question generator.
+
+Create exactly ${questionCount} original multiple-choice questions.
+
+Topic: ${topic}
+Difficulty: ${difficulty}
+
+Rules:
+- Each question must have exactly 4 choices.
+- Make questions relevant to the topic.
+- Match the selected difficulty.
+- Include the correct answer.
+- Include a short explanation.
+- Return ONLY valid JSON.
+
+Format:
+{
+  "questions": [
+    {
+      "question": "Question text",
+      "choices": ["A", "B", "C", "D"],
+      "answer": 0,
+      "explanation": "Explanation"
+    }
+  ]
+}
+
+The answer must be a zero-based index.`,
+      `Generate ${questionCount} ${difficulty} questions about: ${topic}`,
+      3500
+    );
+
+    if (
+      !Array.isArray(result.questions) ||
+      result.questions.length !== questionCount ||
+      !result.questions.every(q =>
+        typeof q.question === 'string' &&
+        Array.isArray(q.choices) &&
+        q.choices.length === 4 &&
+        Number.isInteger(q.answer) &&
+        q.answer >= 0 &&
+        q.answer < 4 &&
+        typeof q.explanation === 'string'
+      )
+    ) {
+      throw new Error('Invalid question format.');
+    }
+
+    res.json(result);
+
+  } catch (error) {
+    console.error('GENERATOR ERROR:', error);
+
+    res.status(500).json({
+      error: 'Could not generate your questions.'
+    });
+  }
+});
+
 const PORT = process.env.PORT || 3001;
 
 app.listen(PORT, () => {
