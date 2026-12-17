@@ -1,3 +1,4 @@
+
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
@@ -13,8 +14,13 @@ app.use(cors({
 app.use(express.json());
 app.use(express.static('.'));
 
+// SERVER STATUS
 console.log('Key loaded:', process.env.GROQ_API_KEY ? 'yes' : 'NO');
-console.log('SERVER VERSION: GROQ TEST 003');
+console.log('SERVER VERSION: RIDHALL GENERATOR 001');
+
+// ==========================================
+// AI TUTOR
+// ==========================================
 
 app.post('/api/tutor', async (req, res) => {
   try {
@@ -109,10 +115,14 @@ Be patient and supportive.`
 });
 
 
+// ==========================================
+// PRACTICE QUESTIONS
+// ==========================================
+
 app.post('/api/practice', async (req, res) => {
   try {
     console.log('PRACTICE ENDPOINT REACHED');
-    
+
     const { grade, subject } = req.body;
 
     const allowedSubjects = [
@@ -138,9 +148,9 @@ app.post('/api/practice', async (req, res) => {
           'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
           'Content-Type': 'application/json'
         },
-       body: JSON.stringify({
-  model: 'openai/gpt-oss-20b',
-  response_format: { type: 'json_object' },
+        body: JSON.stringify({
+          model: 'openai/gpt-oss-20b',
+          response_format: { type: 'json_object' },
           messages: [
             {
               role: 'system',
@@ -182,20 +192,20 @@ The answer must be the zero-based index of the correct choice.`
       });
     }
 
-   const content = data.choices?.[0]?.message?.content;
+    const content = data.choices?.[0]?.message?.content;
 
-if (!content) {
-  throw new Error('Groq returned an empty response.');
-}
+    if (!content) {
+      throw new Error('Groq returned an empty response.');
+    }
 
-const cleaned = content
-  .replace(/```json/gi, '')
-  .replace(/```/g, '')
-  .trim();
+    const cleaned = content
+      .replace(/```json/gi, '')
+      .replace(/```/g, '')
+      .trim();
 
-const result = JSON.parse(cleaned);
-   
-if (
+    const result = JSON.parse(cleaned);
+
+    if (
       !Array.isArray(result.questions) ||
       result.questions.length !== 5 ||
       !result.questions.every(q =>
@@ -222,6 +232,10 @@ if (
   }
 });
 
+
+// ==========================================
+// REUSABLE GROQ STUDY CONTENT FUNCTION
+// ==========================================
 
 async function generateStudyContent(systemPrompt, userPrompt, maxTokens = 1800) {
   const response = await fetch(
@@ -270,7 +284,10 @@ async function generateStudyContent(systemPrompt, userPrompt, maxTokens = 1800) 
 }
 
 
+// ==========================================
 // QUICK QUIZZES
+// ==========================================
+
 app.post('/api/quiz', async (req, res) => {
   try {
     const { grade, subject } = req.body;
@@ -321,6 +338,7 @@ Return JSON with this structure:
 
   } catch (error) {
     console.error('QUIZ ERROR:', error);
+
     res.status(500).json({
       error: 'Could not generate your quiz.'
     });
@@ -328,7 +346,10 @@ Return JSON with this structure:
 });
 
 
+// ==========================================
 // FLASHCARDS
+// ==========================================
+
 app.post('/api/flashcards', async (req, res) => {
   try {
     const { grade, subject } = req.body;
@@ -371,6 +392,7 @@ Return JSON with this structure:
 
   } catch (error) {
     console.error('FLASHCARD ERROR:', error);
+
     res.status(500).json({
       error: 'Could not generate your flashcards.'
     });
@@ -378,7 +400,10 @@ Return JSON with this structure:
 });
 
 
+// ==========================================
 // MINI LESSONS
+// ==========================================
+
 app.post('/api/lesson', async (req, res) => {
   try {
     const { grade, subject } = req.body;
@@ -435,6 +460,7 @@ Return JSON with this structure:
 
   } catch (error) {
     console.error('LESSON ERROR:', error);
+
     res.status(500).json({
       error: 'Could not generate your mini lesson.'
     });
@@ -442,7 +468,10 @@ Return JSON with this structure:
 });
 
 
+// ==========================================
 // CUSTOM QUESTION GENERATOR
+// ==========================================
+
 app.post('/api/generate-questions', async (req, res) => {
   try {
     const { topic, count, difficulty } = req.body;
@@ -450,7 +479,8 @@ app.post('/api/generate-questions', async (req, res) => {
     const questionCount = Number(count);
 
     if (
-      !topic ||
+      typeof topic !== 'string' ||
+      !topic.trim() ||
       topic.trim().length > 200 ||
       ![5, 10, 15].includes(questionCount) ||
       !['Easy', 'Medium', 'Hard'].includes(difficulty)
@@ -459,6 +489,8 @@ app.post('/api/generate-questions', async (req, res) => {
         error: 'Please provide a valid topic and settings.'
       });
     }
+
+    console.log('CUSTOM GENERATOR STARTED:', topic);
 
     const result = await generateStudyContent(
       `You are RidHall's custom question generator.
@@ -470,10 +502,12 @@ Difficulty: ${difficulty}
 
 Rules:
 - Each question must have exactly 4 choices.
-- Make questions relevant to the topic.
+- Questions must be relevant to the requested topic.
 - Match the selected difficulty.
 - Include the correct answer.
 - Include a short explanation.
+- Use clear, educational language.
+- Do not make up facts.
 - Return ONLY valid JSON.
 
 Format:
@@ -488,8 +522,8 @@ Format:
   ]
 }
 
-The answer must be a zero-based index.`,
-      `Generate ${questionCount} ${difficulty} questions about: ${topic}`,
+The answer must be the zero-based index of the correct choice.`,
+      `Generate ${questionCount} ${difficulty} multiple-choice questions about: ${topic}`,
       3500
     );
 
@@ -500,6 +534,7 @@ The answer must be a zero-based index.`,
         typeof q.question === 'string' &&
         Array.isArray(q.choices) &&
         q.choices.length === 4 &&
+        q.choices.every(choice => typeof choice === 'string') &&
         Number.isInteger(q.answer) &&
         q.answer >= 0 &&
         q.answer < 4 &&
@@ -508,6 +543,8 @@ The answer must be a zero-based index.`,
     ) {
       throw new Error('Invalid question format.');
     }
+
+    console.log('CUSTOM QUESTIONS GENERATED');
 
     res.json(result);
 
@@ -519,6 +556,11 @@ The answer must be a zero-based index.`,
     });
   }
 });
+
+
+// ==========================================
+// START SERVER
+// ==========================================
 
 const PORT = process.env.PORT || 3001;
 
