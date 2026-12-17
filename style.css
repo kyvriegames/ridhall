@@ -1249,55 +1249,73 @@ button:active,
 }
 
 
+
+/* QUESTION GENERATOR */
+
 .generator {
   background: #101a35;
-  padding: 25px;
-  border-radius: 15px;
-  margin-top: 25px;
+  padding: 20px;
+  border-radius: 14px;
+  margin-top: 20px;
   border: 1px solid #26365c;
+  max-width: 650px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .generator h2 {
   color: white;
-  margin-bottom: 8px;
+  font-size: 19px;
+  margin: 0 0 6px;
 }
 
 .generator p {
   color: #8999bb;
-  margin-bottom: 20px;
+  font-size: 13px;
+  margin-bottom: 16px;
 }
 
 #generator-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: 1fr 130px;
+  gap: 10px;
+}
+
+#learning-topic {
+  grid-column: 1 / -1;
 }
 
 #generator-form input,
 #generator-form select {
-  padding: 13px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px;
   border-radius: 8px;
   border: 1px solid #30436c;
   background: #080f22;
   color: white;
-  outline: none;
+  font-size: 13px;
 }
 
 #generator-form button {
-  padding: 13px;
+  grid-column: 1 / -1;
+  padding: 11px;
   border: none;
   border-radius: 8px;
   background: #3867df;
   color: white;
-  font-weight: bold;
+  font-weight: 600;
   cursor: pointer;
+  transition: 0.2s;
 }
 
 #generator-form button:hover {
   background: #507df5;
+  transform: translateY(-1px);
 }
 
 #generated-questions {
-  margin-top: 20px;
+  margin-top: 16px;
   color: white;
+  font-size: 14px;
 }
