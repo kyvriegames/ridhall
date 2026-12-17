@@ -421,4 +421,47 @@ lessonButton.addEventListener('click', async () => {
   } finally {
     lessonButton.disabled = false;
   }
+}); 
+
+
+const generatorForm = document.getElementById('generator-form');
+const topicInput = document.getElementById('learning-topic');
+const questionCount = document.getElementById('question-count');
+const difficulty = document.getElementById('question-difficulty');
+const generatedQuestions = document.getElementById('generated-questions');
+
+generatorForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const topic = topicInput.value;
+  const count = questionCount.value;
+  const level = difficulty.value;
+
+  generatedQuestions.textContent = 'Generating your questions...';
+
+  try {
+    const response = await fetch('/api/generate-questions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        topic: topic,
+        count: count,
+        difficulty: level
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Generation failed');
+    }
+
+    generatedQuestions.textContent = data.questions;
+
+  } catch (error) {
+    generatedQuestions.textContent = 'Something went wrong: ' + error.message;
+  }
 });
+
