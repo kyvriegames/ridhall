@@ -1250,72 +1250,79 @@ button:active,
 
 
 
-/* QUESTION GENERATOR */
-
+/* AI QUESTION GENERATOR */
 .generator {
-  background: #101a35;
-  padding: 20px;
-  border-radius: 14px;
-  margin-top: 20px;
-  border: 1px solid #26365c;
-  max-width: 650px;
-  width: 100%;
-  box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #c9e0d5;
+    border-radius: 18px;
+    padding: 24px;
+    margin: 24px 0;
+    width: 100%;
+    max-width: 650px;
+    box-sizing: border-box;
+    position: relative;
+    color: #183d32;
 }
 
 .generator h2 {
-  color: white;
-  font-size: 19px;
-  margin: 0 0 6px;
+    color: #183d32;
+    font-size: 21px;
+    margin: 0 0 8px;
 }
 
 .generator p {
-  color: #8999bb;
-  font-size: 13px;
-  margin-bottom: 16px;
+    color: #789187;
+    font-size: 14px;
+    margin-bottom: 18px;
 }
 
 #generator-form {
-  display: grid;
-  grid-template-columns: 1fr 130px;
-  gap: 10px;
+    display: grid;
+    grid-template-columns: 1fr 140px;
+    gap: 12px;
 }
 
 #learning-topic {
-  grid-column: 1 / -1;
+    grid-column: 1 / -1;
 }
 
 #generator-form input,
 #generator-form select {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 11px;
-  border-radius: 8px;
-  border: 1px solid #30436c;
-  background: #080f22;
-  color: white;
-  font-size: 13px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px;
+    border-radius: 9px;
+    border: 1px solid #c9e0d5;
+    background: #f7faf8;
+    color: #183d32;
+    font-size: 14px;
+    outline: none;
+}
+
+#generator-form input:focus,
+#generator-form select:focus {
+    border-color: #34775d;
 }
 
 #generator-form button {
-  grid-column: 1 / -1;
-  padding: 11px;
-  border: none;
-  border-radius: 8px;
-  background: #3867df;
-  color: white;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.2s;
+    grid-column: 1 / -1;
+    padding: 13px;
+    border: none;
+    border-radius: 9px;
+    background: #28664f;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
 }
 
 #generator-form button:hover {
-  background: #507df5;
-  transform: translateY(-1px);
+    background: #347a60;
+    transform: translateY(-1px);
 }
 
 #generated-questions {
-  margin-top: 16px;
-  color: white;
-  font-size: 14px;
+    margin-top: 20px;
+    color: #183d32;
+    font-size: 14px;
 }
