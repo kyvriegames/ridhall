@@ -59,7 +59,7 @@ async function requestContent(endpoint, subject) {
     throw new Error('Please set your grade in Settings first.');
   }
 
- const response = await fetch(`https://ridhall.onrender.com${endpoint}`, {
+  const response = await fetch(`https://ridhall.onrender.com${endpoint}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -421,8 +421,9 @@ lessonButton.addEventListener('click', async () => {
   } finally {
     lessonButton.disabled = false;
   }
-}); 
+});
 
+// AI QUESTION GENERATOR
 
 const generatorForm = document.getElementById('generator-form');
 const topicInput = document.getElementById('learning-topic');
@@ -433,35 +434,120 @@ const generatedQuestions = document.getElementById('generated-questions');
 generatorForm.addEventListener('submit', async (e) => {
   e.preventDefault();
 
-  const topic = topicInput.value;
-  const count = questionCount.value;
+  const topic = topicInput.value.trim();
+  const count = Number(questionCount.value);
   const level = difficulty.value;
+
+  if (!topic) {
+    generatedQuestions.textContent = 'Enter a topic first!';
+    return;
+  }
 
   generatedQuestions.textContent = 'Generating your questions...';
 
+  const submitButton = generatorForm.querySelector('button[type="submit"]');
+
+  if (submitButton) {
+    submitButton.disabled = true;
+  }
+
   try {
-    const response = await fetch('/api/generate-questions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        topic: topic,
-        count: count,
-        difficulty: level
-      })
-    });
+    const response = await fetch(
+      'https://ridhall.onrender.com/api/generate-questions',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          topic: topic,
+          count: count,
+          difficulty: level
+        })
+      }
+    );
 
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || 'Generation failed');
+      throw new Error(data.error || 'Generation failed.');
     }
 
-    generatedQuestions.textContent = data.questions;
+    if (!Array.isArray(data.questions)) {
+      throw new Error('The server did not return a valid question list.');
+    }
+
+    generatedQuestions.innerHTML = '';
+
+    data.questions.forEach((question, index) => {
+      const card = document.createElement('article');
+      card.className = 'practice-question';
+
+      const heading = document.createElement('h3');
+      heading.textContent = `${index + 1}. ${question.question}`;
+      card.appendChild(heading);
+
+      question.choices.forEach((choice, choiceIndex) => {
+        const label = document.createElement('label');
+        label.className = 'practice-choice';
+
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = `generated-${index}`;
+        radio.value = choiceIndex;
+
+        const text = document.createElement('span');
+        text.textContent = choice;
+
+        label.append(radio, text);
+        card.appendChild(label);
+      });
+
+      generatedQuestions.appendChild(card);
+    });
+
+    const checkButton = document.createElement('button');
+    checkButton.textContent = 'Check Answers';
+    checkButton.type = 'button';
+    generatedQuestions.appendChild(checkButton);
+
+    const results = document.createElement('p');
+    generatedQuestions.appendChild(results);
+
+    checkButton.addEventListener('click', () => {
+      let score = 0;
+
+      data.questions.forEach((question, index) => {
+        const selected = generatedQuestions.querySelector(
+          `input[name="generated-${index}"]:checked`
+        );
+
+        const feedback = document.createElement('p');
+        const card = generatedQuestions.querySelectorAll('.practice-question')[index];
+
+        if (selected && Number(selected.value) === question.answer) {
+          score++;
+          feedback.textContent = `Correct! ${question.explanation}`;
+          feedback.className = 'correct-feedback';
+        } else {
+          feedback.textContent =
+            `Correct answer: ${question.choices[question.answer]}. ${question.explanation}`;
+          feedback.className = 'incorrect-feedback';
+        }
+
+        card.appendChild(feedback);
+      });
+
+      results.textContent = `You scored ${score} out of ${data.questions.length}!`;
+      checkButton.disabled = true;
+      recordActivity('AI Generated Questions');
+    });
 
   } catch (error) {
     generatedQuestions.textContent = 'Something went wrong: ' + error.message;
+  } finally {
+    if (submitButton) {
+      submitButton.disabled = false;
+    }
   }
 });
-
