@@ -1256,7 +1256,7 @@ button:active,
     border: 1px solid #c9e0d5;
     border-radius: 18px;
     padding: 24px;
-    margin: 24px 0;
+    margin: 24px auto;
     width: 100%;
     max-width: 650px;
     box-sizing: border-box;
