@@ -1247,3 +1247,57 @@ button:active,
     gap: 10px;
   }
 }
+
+
+.generator {
+  background: #101a35;
+  padding: 25px;
+  border-radius: 15px;
+  margin-top: 25px;
+  border: 1px solid #26365c;
+}
+
+.generator h2 {
+  color: white;
+  margin-bottom: 8px;
+}
+
+.generator p {
+  color: #8999bb;
+  margin-bottom: 20px;
+}
+
+#generator-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#generator-form input,
+#generator-form select {
+  padding: 13px;
+  border-radius: 8px;
+  border: 1px solid #30436c;
+  background: #080f22;
+  color: white;
+  outline: none;
+}
+
+#generator-form button {
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  background: #3867df;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#generator-form button:hover {
+  background: #507df5;
+}
+
+#generated-questions {
+  margin-top: 20px;
+  color: white;
+}
