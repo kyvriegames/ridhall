@@ -1,4 +1,3 @@
-
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
@@ -11,7 +10,7 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
-app.use(express.json());
+app.use(express.json({ limit: '8mb' }));
 app.use(express.static('.'));
 
 // SERVER STATUS
@@ -30,18 +29,90 @@ app.post('/api/tutor', async (req, res) => {
 
     if (!messages.length) {
       return res.status(400).json({
-        reply: 'Please enter a question.'
+        reply: 'Please enter a question or upload a picture.'
       });
     }
 
     if (!process.env.GROQ_API_KEY) {
       return res.status(500).json({
-        reply: 'Missing Groq API key. Check your .env file.'
+        reply: 'Missing Groq API key. Check your Render environment variables.'
       });
     }
 
-    console.log('CONNECTING TO GROQ API');
-    console.log('Messages:', messages.length);
+    let imageCount = 0;
+
+    const cleanMessages = messages
+      .filter(message =>
+        message && ['user', 'assistant'].includes(message.role)
+      )
+      .map(message => {
+        if (typeof message.content === 'string') {
+          return {
+            role: message.role,
+            content: message.content.slice(0, 12000)
+          };
+        }
+
+        if (!Array.isArray(message.content)) return null;
+
+        const parts = message.content
+          .filter(part => {
+            if (part?.type === 'text') {
+              return typeof part.text === 'string';
+            }
+
+            if (part?.type === 'image_url') {
+              const url = part.image_url?.url;
+              return typeof url === 'string' &&
+                /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=\r\n]+$/.test(url) &&
+                url.length <= 6000000;
+            }
+
+            return false;
+          })
+          .map(part => {
+            if (part.type === 'image_url') {
+              imageCount++;
+              return {
+                type: 'image_url',
+                image_url: { url: part.image_url.url }
+              };
+            }
+
+            return {
+              type: 'text',
+              text: part.text.slice(0, 12000)
+            };
+          });
+
+        return { role: message.role, content: parts };
+      })
+      .filter(Boolean);
+
+    if (!cleanMessages.length) {
+      return res.status(400).json({
+        reply: 'Please send a question or a supported image.'
+      });
+    }
+
+    // Keep no more than 3 images in a request.
+    let imagesToRemove = Math.max(0, imageCount - 3);
+
+    for (const message of cleanMessages) {
+      if (!Array.isArray(message.content) || imagesToRemove === 0) continue;
+
+      message.content = message.content.filter(part => {
+        if (part.type === 'image_url' && imagesToRemove > 0) {
+          imagesToRemove--;
+          return false;
+        }
+        return true;
+      });
+    }
+
+    console.log('CONNECTING TO GROQ VISION API');
+    console.log('Messages:', cleanMessages.length);
+    console.log('Images:', Math.min(imageCount, 3));
 
     const response = await fetch(
       'https://api.groq.com/openai/v1/chat/completions',
@@ -52,11 +123,11 @@ app.post('/api/tutor', async (req, res) => {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          model: 'openai/gpt-oss-20b',
+          model: 'qwen/qwen3.8-27b',
           messages: [
             {
               role: 'system',
-              content: `You are an intelligent, friendly school study tutor.
+              content: `You are RidHall, an intelligent, friendly school study tutor.
 
 Help students with:
 - Mathematics
@@ -66,14 +137,24 @@ Help students with:
 - Geography
 - Computer Science
 
-Explain answers step by step.
+You can understand uploaded pictures, worksheets, handwritten notes,
+diagrams and textbook pages.
+
+When a student uploads an image:
+- Carefully examine the image.
+- Read visible text and questions.
+- Explain what the material means.
+- Help solve problems step by step.
+- Point out anything that is unclear or unreadable.
+- Never pretend you can read something you cannot see.
+
+Explain answers clearly.
 Use examples when helpful.
-Never invent facts.
 Adapt explanations to the student's level.
 Encourage learning and understanding.
 Be patient and supportive.`
             },
-            ...messages
+            ...cleanMessages
           ],
           temperature: 0.7,
           max_tokens: 1500
@@ -81,13 +162,10 @@ Be patient and supportive.`
       }
     );
 
-    console.log('GROQ RESPONSE STATUS:', response.status);
-
     const data = await response.json();
 
     if (!response.ok) {
-      console.log('GROQ API ERROR:', data);
-
+      console.error('GROQ TUTOR API ERROR:', data);
       return res.status(response.status).json({
         reply: data.error?.message || 'The AI request failed.'
       });
@@ -101,13 +179,11 @@ Be patient and supportive.`
       });
     }
 
-    console.log('AI RESPONSE RECEIVED');
-
+    console.log('AI TUTOR RESPONSE RECEIVED');
     return res.json({ reply });
 
   } catch (err) {
-    console.error('SERVER ERROR:', err);
-
+    console.error('TUTOR SERVER ERROR:', err);
     return res.status(500).json({
       reply: 'Something went wrong connecting to the AI.'
     });
