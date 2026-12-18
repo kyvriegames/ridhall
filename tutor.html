@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RidHall - AI Tutor</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tutor-image.css">
 </head>
 <body>
 
 <nav class="sidebar">
-
   <a href="index.html" class="sidebar-brand">
     <span>RidHall<span class="brand-dot">.</span></span>
   </a>
@@ -40,32 +40,46 @@
 
   <div class="sidebar-profile">
     <div class="profile-avatar" id="profile-avatar">?</div>
-
     <div class="profile-details">
       <strong id="student-greeting">Student</strong>
       <span id="sidebar-student-grade">Your grade</span>
     </div>
   </div>
-
 </nav>
 
+<div class="content tutor-page">
+  <h1>AI Tutor</h1>
 
+  <div id="chat">
+    <div id="messages"></div>
+    <div id="image-preview"></div>
 
-  <div class="content tutor-page">
-    <h1>AI Tutor</h1>
-    <div id="chat">
-      <div id="messages"></div>
-      <form id="chat-form">
-        <input id="chat-input" type="text" placeholder="Ask your tutor anything..." autocomplete="off" required>
-        <button type="submit">Send</button>
-      </form>
-    </div>
+    <form id="chat-form">
+      <input
+        type="file"
+        id="image-input"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+      >
+
+      <button type="button" id="image-button" title="Upload a picture" aria-label="Upload a picture">
+        <i data-lucide="image"></i>
+      </button>
+
+      <input
+        id="chat-input"
+        type="text"
+        placeholder="Ask your tutor anything..."
+        autocomplete="off"
+      >
+
+      <button type="submit">Send</button>
+    </form>
   </div>
+</div>
 
-  <script src="https://unpkg.com/lucide@latest"></script>
-<script>
-  lucide.createIcons();
-</script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>lucide.createIcons();</script>
 <script src="sidebar.js"></script>
 <script src="tutor.js"></script>
 </body>
