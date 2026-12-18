@@ -1394,3 +1394,17 @@ button:active,
   border-radius: 10px;
   object-fit: contain;
 }
+
+
+.ridhall-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ridhall-logo {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+}
+
